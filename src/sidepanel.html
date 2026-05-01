@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JD Analysis</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 12px;
+        max-width: 720px;
+      }
+      .job-context-banner {
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        background: #fff8e1;
+        border: 1px solid #ffcc80;
+        border-radius: 8px;
+      }
+      .job-context-banner .job-context-line {
+        font-size: 0.9rem;
+        line-height: 1.45;
+      }
+      .job-context-banner .job-context-line + .job-context-line {
+        margin-top: 4px;
+      }
+      .job-context-banner .label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #6d4c41;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        margin-right: 6px;
+      }
+      .job-context-banner .job-context-value {
+        font-weight: 600;
+        color: #1a1a1a;
+      }
+      h1 {
+        font-size: 1.1rem;
+      }
+      section {
+        margin: 12px 0;
+        padding: 10px;
+        background: #f5f5f5;
+        border-radius: 8px;
+      }
+      h2 {
+        font-size: 0.85rem;
+        margin: 0 0 6px;
+        color: #333;
+      }
+      .muted {
+        color: #666;
+        font-size: 0.8rem;
+      }
+      button {
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      .err {
+        color: #b00020;
+      }
+      pre {
+        white-space: pre-wrap;
+        font-size: 0.8rem;
+      }
+      .pyramid-top {
+        background: #e8f4fc;
+        border: 1px solid #b8d4e8;
+      }
+      .pyramid-row {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      .pyramid-top .label {
+        font-size: 0.75rem;
+        color: #555;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      .match-pct {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #0d47a1;
+      }
+      .verdict {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-top: 4px;
+      }
+      .conclusion-line {
+        margin: 10px 0 0;
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+      .pyramid-top .model-used {
+        margin: 10px 0 0;
+        font-size: 0.82rem;
+        line-height: 1.35;
+        color: #1565c0;
+      }
+      .pyramid-top .model-used .label {
+        font-weight: 600;
+        margin-right: 6px;
+        color: #444;
+      }
+      section.dim ul {
+        margin: 0;
+        padding-left: 1.1rem;
+      }
+      section.dim li {
+        margin: 4px 0;
+        font-size: 0.88rem;
+        line-height: 1.35;
+      }
+      .skill-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 4px;
+      }
+      .skill-gap-spacer {
+        height: 1rem;
+      }
+      section.supplemental {
+        background: #faf8f0;
+        border: 1px dashed #c9b896;
+      }
+      section.debug {
+        opacity: 0.9;
+        font-size: 0.85rem;
+      }
+      section.east-eight-base {
+        border: 1px solid #90caf9;
+        background: #f3f9ff;
+      }
+      section.east-eight-base.warn {
+        border-color: #e65100;
+        background: #fff3e0;
+      }
+      section.east-eight-base.ok {
+        border-color: #2e7d32;
+        background: #e8f5e9;
+      }
+      section.east-eight-base.neutral {
+        border-color: #78909c;
+        background: #eceff1;
+      }
+      .east-eight-badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin: 0 0 6px;
+        color: #333;
+      }
+      .east-eight-headline {
+        margin: 0 0 8px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        line-height: 1.45;
+      }
+      section.east-eight-base.warn .east-eight-badge {
+        color: #bf360c;
+      }
+      section.east-eight-base.ok .east-eight-badge {
+        color: #1b5e20;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>JD Analysis</h1>
+    <p class="muted">
+      请在选项页选择 Provider（Poe / DeepSeek）、配置 Key、模型、代理与个人背景。
+    </p>
+    <button id="run" type="button">分析当前标签页</button>
+    <p id="status" class="muted"></p>
+    <div id="out"></div>
+    <script type="module" src="./sidepanel.js"></script>
+  </body>
+</html>

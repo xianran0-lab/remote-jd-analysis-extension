@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "JD Analysis (Poe)",
+  "version": "0.2.1",
+  "description": "抓取招聘页正文，结合个人背景通过 Poe API 分析岗位与匹配度。",
+  "permissions": ["storage", "sidePanel", "tabs", "scripting", "proxy"],
+  "host_permissions": ["https://api.poe.com/*", "<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "JD Analysis"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_page": "options.html"
+}

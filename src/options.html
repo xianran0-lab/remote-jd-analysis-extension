@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JD Analysis 选项</title>
+    <style>
+      body {
+        font-family: system-ui;
+        max-width: 640px;
+        margin: 16px;
+      }
+      label {
+        display: block;
+        margin-top: 12px;
+        font-weight: 600;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 4px;
+      }
+      textarea {
+        min-height: 120px;
+      }
+      button {
+        margin-top: 16px;
+        padding: 8px 14px;
+      }
+      .hint {
+        font-size: 0.85rem;
+        color: #555;
+      }
+      .row {
+        margin-top: 12px;
+      }
+      .provider-section {
+        display: none;
+      }
+      .provider-section.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>JD Analysis 设置</h1>
+    <p class="hint">
+      <a href="history.html">打开评估历史</a>（本地 IndexedDB：分数、建议申请、拍平字段、导出
+      CSV / 复制 URL）
+    </p>
+
+    <label for="llmProvider">LLM Provider</label>
+    <select id="llmProvider">
+      <option value="poe">Poe</option>
+      <option value="deepseek">DeepSeek</option>
+    </select>
+    <p class="hint">选择用于分析岗位匹配度的 LLM 供应商。</p>
+
+    <div id="poeSection" class="provider-section active">
+      <label for="key">Poe API Key</label>
+      <input id="key" type="password" autocomplete="off" />
+      <p class="hint">在 <a href="https://poe.com/api/keys" target="_blank" rel="noreferrer">poe.com/api/keys</a> 创建</p>
+
+      <label for="model">Model / Bot 名称</label>
+      <input id="model" placeholder="gemini-3.1-pro" />
+      <p class="hint">
+        可用名称见 Poe
+        <a href="https://api.poe.com/v1/models" target="_blank" rel="noreferrer"
+          >/v1/models</a
+        >
+        返回的 <code>id</code>（Gemini-3.1-Pro 对应 <code>gemini-3.1-pro</code>）。
+      </p>
+
+      <div class="row">
+        <label>
+          <input id="webSearch" type="checkbox" />
+          Enable Web Search（Poe extra_body.web_search）
+        </label>
+      </div>
+
+      <label for="reasoning">Reasoning effort（GPT 等）</label>
+      <select id="reasoning">
+        <option value="minimal">minimal</option>
+        <option value="low">low</option>
+        <option value="medium">medium</option>
+        <option value="high">high</option>
+      </select>
+
+      <label for="verbosity">Verbosity（GPT 等）</label>
+      <select id="verbosity">
+        <option value="low">low</option>
+        <option value="medium">medium</option>
+        <option value="high">high</option>
+      </select>
+
+      <label for="thinking">Thinking level（Gemini 3.1，<code>extra_body.thinking_level</code>）</label>
+      <select id="thinking">
+        <option value="low">low</option>
+        <option value="high">high</option>
+      </select>
+
+      <p class="hint">
+        Gemini 3.1 系模型走 <code>thinking_level</code> + <code>web_search</code>；GPT 系走
+        <code>reasoning_effort</code> + <code>verbosity</code>。若某模型报 400，可在
+        <a href="https://api.poe.com/v1/models" target="_blank" rel="noreferrer"
+          >/v1/models</a
+        >
+        查看该模型的 <code>parameters</code> 后调整选项。
+      </p>
+    </div>
+
+    <div id="deepseekSection" class="provider-section">
+      <label for="deepseekKey">DeepSeek API Key</label>
+      <input id="deepseekKey" type="password" autocomplete="off" />
+      <p class="hint">
+        在 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">DeepSeek 开放平台</a> 创建
+      </p>
+
+      <label for="deepseekModel">Model 名称</label>
+      <input id="deepseekModel" placeholder="deepseek-v4-pro" />
+      <p class="hint">
+        可用模型：<code>deepseek-v4-pro</code>、<code>deepseek-v4-flash</code>。
+      </p>
+    </div>
+
+    <label for="profile">个人背景（简历摘要）</label>
+    <textarea id="profile" placeholder="粘贴经历、技能栈、目标等"></textarea>
+    <p class="hint">
+      留空或仅空白时，分析与本页展示均使用 <strong>构建时注入</strong>的默认简历（见 README：
+      <code>profile-sources.local.json</code> + <code>npm run build</code>）。
+    </p>
+
+    <label for="whitelist">站点白名单（每行一个 hostname，留空则用内置列表）</label>
+    <textarea id="whitelist" placeholder="例如：&#10;www.zhipin.com&#10;www.linkedin.com"></textarea>
+
+    <label>
+      <input id="proxyEn" type="checkbox" />
+      对 Poe 域名使用代理（PAC，仅 *.poe.com）
+    </label>
+    <label for="proxyRule">代理规则（PAC 返回值）</label>
+    <input id="proxyRule" placeholder="PROXY 127.0.0.1:4780" />
+    <p class="hint">
+      <strong>不勾选</strong>时由 Chrome 使用<strong>系统代理</strong>，Poe API 与普通网页一致，不会影响 VPN 全局分流。
+      勾选后扩展会改写 Chrome 代理为 PAC：仅 <code>*.poe.com</code> 走下方规则，<strong>其它站点为直连</strong>（可能与系统 VPN 行为不一致）。
+      本地 HTTP 代理一般为 <code>PROXY 127.0.0.1:4780</code>；SOCKS5 用
+      <code>SOCKS5 host:port</code>。
+    </p>
+
+    <button id="save" type="button">保存</button>
+    <p id="msg" class="hint"></p>
+    <script type="module" src="./options.js"></script>
+  </body>
+</html>
