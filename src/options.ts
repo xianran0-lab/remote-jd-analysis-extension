@@ -1,149 +1,216 @@
-import {
-  DEFAULT_POE_MODEL,
-  DEFAULT_DEEPSEEK_MODEL,
-  DEFAULT_PROXY_ENABLED,
-  DEFAULT_PROXY_RULE,
-  DEFAULT_REASONING_EFFORT,
-  DEFAULT_THINKING_LEVEL,
-  DEFAULT_VERBOSITY,
-  DEFAULT_WEB_SEARCH,
-} from "./defaults.js";
+import { DEFAULT_PROXY_ENABLED, DEFAULT_PROXY_RULE } from "./defaults.js";
 import { BUNDLED_DEFAULT_PROFILE } from "./bundled-default-profile.js";
-import { PRIVATE_POE_API_KEY, PRIVATE_DEEPSEEK_API_KEY } from "./private-api-key.js";
-import type { LlmProvider } from "./analysis.js";
+import { PRIVATE_API_KEYS } from "./private-api-key.js";
+import { getProvider, getAllProviders } from "./providers/registry.js";
+import type { ProviderDefinition } from "./providers/types.js";
 
-const KEYS = [
-  "llmProvider",
-  "poeApiKey",
-  "poeModel",
-  "deepseekApiKey",
-  "deepseekModel",
-  "profile",
-  "whitelist",
-  "proxyEnabled",
-  "proxyRule",
-  "poeWebSearch",
-  "poeReasoningEffort",
-  "poeVerbosity",
-  "poeThinkingLevel",
-] as const;
+// ---- DOM refs ----
+const providerSelect = document.getElementById("llmProvider") as HTMLSelectElement;
+const providerParams = document.getElementById("providerParams")!;
+const profileTextarea = document.getElementById("profile") as HTMLTextAreaElement;
+const whitelistTextarea = document.getElementById("whitelist") as HTMLTextAreaElement;
+const proxyEnCheckbox = document.getElementById("proxyEn") as HTMLInputElement;
+const proxyRuleInput = document.getElementById("proxyRule") as HTMLInputElement;
+const saveBtn = document.getElementById("save") as HTMLButtonElement;
+const msgEl = document.getElementById("msg")!;
 
-function getProviderSections() {
-  return {
-    poe: document.getElementById("poeSection")!,
-    deepseek: document.getElementById("deepseekSection")!,
-  };
-}
-
-function updateProviderVisibility(provider: LlmProvider) {
-  const sections = getProviderSections();
-  Object.entries(sections).forEach(([k, el]) => {
-    el.classList.toggle("active", k === provider);
-  });
-}
-
-async function load() {
-  const s = await chrome.storage.local.get([...KEYS]);
-  const provider = (s.llmProvider as LlmProvider) ?? "poe";
-  (document.getElementById("llmProvider") as HTMLSelectElement).value =
-    provider;
-  updateProviderVisibility(provider);
-
-  // Poe
-  (document.getElementById("key") as HTMLInputElement).value =
-    (s.poeApiKey && (s.poeApiKey as string).trim()) ||
-    PRIVATE_POE_API_KEY.trim();
-  (document.getElementById("model") as HTMLInputElement).value =
-    ((s.poeModel as string) || "").trim() || DEFAULT_POE_MODEL;
-  {
-    const stored = (s.profile as string) ?? "";
-    (document.getElementById("profile") as HTMLTextAreaElement).value =
-      stored.trim() ? stored : BUNDLED_DEFAULT_PROFILE;
+// ---- Build provider dropdown ----
+function buildProviderDropdown() {
+  providerSelect.innerHTML = "";
+  for (const p of getAllProviders()) {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.label;
+    providerSelect.appendChild(opt);
   }
-  (document.getElementById("whitelist") as HTMLTextAreaElement).value =
-    Array.isArray(s.whitelist) ? (s.whitelist as string[]).join("\n") : "";
-  (document.getElementById("proxyEn") as HTMLInputElement).checked =
-    s.proxyEnabled ?? DEFAULT_PROXY_ENABLED;
-  (document.getElementById("proxyRule") as HTMLInputElement).value =
-    (s.proxyRule as string) ?? DEFAULT_PROXY_RULE;
-  (document.getElementById("webSearch") as HTMLInputElement).checked =
-    s.poeWebSearch ?? DEFAULT_WEB_SEARCH;
-  (document.getElementById("reasoning") as HTMLSelectElement).value =
-    (s.poeReasoningEffort as string) ?? DEFAULT_REASONING_EFFORT;
-  (document.getElementById("verbosity") as HTMLSelectElement).value =
-    (s.poeVerbosity as string) ?? DEFAULT_VERBOSITY;
-  (document.getElementById("thinking") as HTMLSelectElement).value =
-    (s.poeThinkingLevel as string) ?? DEFAULT_THINKING_LEVEL;
-
-  // DeepSeek
-  (document.getElementById("deepseekKey") as HTMLInputElement).value =
-    (s.deepseekApiKey && (s.deepseekApiKey as string).trim()) ||
-    PRIVATE_DEEPSEEK_API_KEY.trim();
-  (document.getElementById("deepseekModel") as HTMLInputElement).value =
-    ((s.deepseekModel as string) || "").trim() || DEFAULT_DEEPSEEK_MODEL;
 }
 
-document.getElementById("llmProvider")!.addEventListener("change", (e) => {
-  const provider = (e.target as HTMLSelectElement).value as LlmProvider;
-  updateProviderVisibility(provider);
+// ---- Build dynamic param form for selected provider ----
+function buildParamForm(provider: ProviderDefinition) {
+  providerParams.innerHTML = "";
+
+  // API Key
+  const keyGroup = docEl("div", { className: "param-group" });
+  keyGroup.appendChild(docEl("label", { textContent: `${provider.label} API Key` }));
+  const keyInput = docEl("input", { id: "apiKey", type: "password", autocomplete: "off" });
+  keyGroup.appendChild(keyInput);
+  const keyHint = docEl("p", { className: "hint", textContent: `用于 ${provider.label} API 鉴权。` });
+  keyGroup.appendChild(keyHint);
+  providerParams.appendChild(keyGroup);
+
+  // Model
+  const modelGroup = docEl("div", { className: "param-group" });
+  modelGroup.appendChild(docEl("label", { textContent: "Model / 模型名称" }));
+  const modelInput = docEl("input", { id: "model", placeholder: provider.defaultModel });
+  modelGroup.appendChild(modelInput);
+  modelGroup.appendChild(docEl("p", { className: "hint", textContent: `默认：${provider.defaultModel}` }));
+  providerParams.appendChild(modelGroup);
+
+  // Custom endpoint (optional)
+  const epGroup = docEl("div", { className: "param-group" });
+  epGroup.appendChild(docEl("label", { textContent: "自定义端点（可选，留空则用默认）" }));
+  const epInput = docEl("input", { id: "customEndpoint", placeholder: provider.apiEndpoint });
+  epGroup.appendChild(epInput);
+  epGroup.appendChild(docEl("p", { className: "hint", textContent: `默认：${provider.apiEndpoint}` }));
+  providerParams.appendChild(epGroup);
+
+  // Provider-defined params
+  for (const param of provider.paramDefinitions) {
+    const group = docEl("div", { className: "param-group", "data-model-filter": param.modelFilter ?? "" });
+    const fieldId = `param_${param.id}`;
+
+    if (param.type === "checkbox") {
+      const lbl = docEl("label", {});
+      const cb = docEl("input", { id: fieldId, type: "checkbox" });
+      if (param.defaultValue) (cb as HTMLInputElement).checked = true;
+      lbl.appendChild(cb);
+      lbl.appendChild(document.createTextNode(` ${param.label}`));
+      group.appendChild(lbl);
+    } else if (param.type === "select") {
+      group.appendChild(docEl("label", { textContent: param.label, htmlFor: fieldId }));
+      const sel = docEl("select", { id: fieldId });
+      for (const opt of param.options ?? []) {
+        const o = docEl("option", { value: opt.value, textContent: opt.label }) as HTMLOptionElement;
+        if (opt.value === param.defaultValue) o.selected = true;
+        sel.appendChild(o);
+      }
+      group.appendChild(sel);
+    } else {
+      // text / password
+      group.appendChild(docEl("label", { textContent: param.label, htmlFor: fieldId }));
+      const inp = docEl("input", { id: fieldId, type: param.type, placeholder: String(param.defaultValue ?? "") });
+      group.appendChild(inp);
+    }
+
+    if (param.hint) {
+      group.appendChild(docEl("p", { className: "hint", textContent: param.hint }));
+    }
+    providerParams.appendChild(group);
+  }
+}
+
+// ---- Collect current form values ----
+function collectForm(s: ProviderDefinition): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+
+  const keyEl = document.getElementById("apiKey") as HTMLInputElement;
+  const modelEl = document.getElementById("model") as HTMLInputElement;
+  const epEl = document.getElementById("customEndpoint") as HTMLInputElement;
+
+  result[`apiKey_${s.id}`] = keyEl?.value.trim() || "";
+  result[`model_${s.id}`] = modelEl?.value.trim() || "";
+  if (epEl?.value.trim()) {
+    result[`endpoint_${s.id}`] = epEl.value.trim();
+  }
+
+  for (const param of s.paramDefinitions) {
+    const fieldId = `param_${param.id}`;
+    const el = document.getElementById(fieldId);
+    if (!el) continue;
+    if (param.type === "checkbox") {
+      result[`param_${s.id}_${param.id}`] = (el as HTMLInputElement).checked;
+    } else {
+      const val = (el as HTMLInputElement).value.trim();
+      result[`param_${s.id}_${param.id}`] = val || param.defaultValue;
+    }
+  }
+
+  return result;
+}
+
+// ---- Load & populate form ----
+async function load() {
+  buildProviderDropdown();
+
+  const all = (await chrome.storage.local.get(null)) as Record<string, unknown>;
+  const providerId = (all.llmProvider as string) ?? "poe";
+  const provider = getProvider(providerId) ?? getProvider("poe")!;
+
+  providerSelect.value = providerId;
+  buildParamForm(provider);
+
+  // Populate values
+  setTimeout(() => {
+    const storedKey = (all[`apiKey_${provider.id}`] as string)?.trim();
+    const privateKey = PRIVATE_API_KEYS[provider.id]?.trim();
+    const keyInput = document.getElementById("apiKey") as HTMLInputElement;
+    if (keyInput) keyInput.value = storedKey || privateKey || "";
+
+    const storedModel = (all[`model_${provider.id}`] as string)?.trim();
+    const modelInput = document.getElementById("model") as HTMLInputElement;
+    if (modelInput) modelInput.value = storedModel || "";
+
+    const storedEp = (all[`endpoint_${provider.id}`] as string)?.trim();
+    const epInput = document.getElementById("customEndpoint") as HTMLInputElement;
+    if (epInput && storedEp) epInput.value = storedEp;
+
+    for (const param of provider.paramDefinitions) {
+      const fieldId = `param_${param.id}`;
+      const el = document.getElementById(fieldId);
+      if (!el) continue;
+      const storedVal = all[`param_${provider.id}_${param.id}`];
+      if (param.type === "checkbox") {
+        (el as HTMLInputElement).checked = storedVal !== undefined ? Boolean(storedVal) : Boolean(param.defaultValue);
+      } else {
+        (el as HTMLInputElement).value = storedVal !== undefined ? String(storedVal) : "";
+      }
+    }
+  }, 0);
+
+  // Shared fields
+  const stored = (all.profile as string) ?? "";
+  profileTextarea.value = stored.trim() ? stored : BUNDLED_DEFAULT_PROFILE;
+
+  whitelistTextarea.value = Array.isArray(all.whitelist) ? (all.whitelist as string[]).join("\n") : "";
+
+  proxyEnCheckbox.checked = (all.proxyEnabled as boolean) ?? DEFAULT_PROXY_ENABLED;
+  proxyRuleInput.value = (all.proxyRule as string) ?? DEFAULT_PROXY_RULE;
+}
+
+// ---- Events ----
+providerSelect.addEventListener("change", () => {
+  const provider = getProvider(providerSelect.value);
+  if (!provider) return;
+  buildParamForm(provider);
+  // Reload values for this provider
+  load();
 });
 
-document.getElementById("save")!.addEventListener("click", async () => {
-  const provider = (document.getElementById("llmProvider") as HTMLSelectElement)
-    .value as LlmProvider;
-  const key = (document.getElementById("key") as HTMLInputElement).value.trim();
-  const model = (
-    document.getElementById("model") as HTMLInputElement
-  ).value.trim();
-  const profile = (document.getElementById("profile") as HTMLTextAreaElement)
-    .value;
-  const wlRaw = (document.getElementById("whitelist") as HTMLTextAreaElement)
-    .value;
+saveBtn.addEventListener("click", async () => {
+  const provider = getProvider(providerSelect.value) ?? getProvider("poe")!;
+  const providerValues = collectForm(provider);
+
+  const wlRaw = whitelistTextarea.value;
   const whitelist = wlRaw
     .split(/\n+/)
     .map((l) => l.trim())
     .filter(Boolean);
-  const proxyEnabled = (document.getElementById("proxyEn") as HTMLInputElement)
-    .checked;
-  const proxyRule = (
-    document.getElementById("proxyRule") as HTMLInputElement
-  ).value.trim();
-  const poeWebSearch = (document.getElementById("webSearch") as HTMLInputElement)
-    .checked;
-  const poeReasoningEffort = (
-    document.getElementById("reasoning") as HTMLSelectElement
-  ).value;
-  const poeVerbosity = (
-    document.getElementById("verbosity") as HTMLSelectElement
-  ).value;
-  const poeThinkingLevel = (
-    document.getElementById("thinking") as HTMLSelectElement
-  ).value;
-
-  const deepseekKey = (
-    document.getElementById("deepseekKey") as HTMLInputElement
-  ).value.trim();
-  const deepseekModel = (
-    document.getElementById("deepseekModel") as HTMLInputElement
-  ).value.trim();
 
   await chrome.storage.local.set({
-    llmProvider: provider,
-    poeApiKey: key,
-    poeModel: model || DEFAULT_POE_MODEL,
-    deepseekApiKey: deepseekKey,
-    deepseekModel: deepseekModel || DEFAULT_DEEPSEEK_MODEL,
-    profile,
+    llmProvider: provider.id,
+    ...providerValues,
+    profile: profileTextarea.value,
     whitelist: whitelist.length ? whitelist : undefined,
-    proxyEnabled,
-    proxyRule: proxyRule || DEFAULT_PROXY_RULE,
-    poeWebSearch,
-    poeReasoningEffort,
-    poeVerbosity,
-    poeThinkingLevel,
+    proxyEnabled: proxyEnCheckbox.checked,
+    proxyRule: proxyRuleInput.value.trim() || DEFAULT_PROXY_RULE,
   });
+
   await chrome.runtime.sendMessage({ type: "REAPPLY_PROXY" });
-  document.getElementById("msg")!.textContent = "已保存";
+  msgEl.textContent = "已保存";
 });
+
+// ---- Tiny DOM helper (no deps) ----
+function docEl(tag: string, attrs: Record<string, unknown> = {}) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "className") (el as HTMLElement).className = v as string;
+    else if (k === "textContent") el.textContent = v as string;
+    else if (k === "htmlFor") (el as HTMLLabelElement).htmlFor = v as string;
+    else if (k === "checked") (el as HTMLInputElement).checked = v as boolean;
+    else if (k === "selected") (el as HTMLOptionElement).selected = v as boolean;
+    else el.setAttribute(k, String(v));
+  }
+  return el;
+}
 
 void load();

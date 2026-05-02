@@ -1,5 +1,3 @@
-/** IndexedDB：本地评估历史（与 background / history 页共用库名） */
-
 import { normalizePageUrl } from "./evaluation-page-url.js";
 
 export type EvaluationRecord = {
@@ -12,6 +10,7 @@ export type EvaluationRecord = {
   companyName: string | null;
   jobTitle: string | null;
   model: string;
+  provider: string;
   matchScorePercent: number | null;
   recommendApply: boolean | null;
   conclusionLine: string | null;
@@ -24,7 +23,7 @@ export type EvaluationRecord = {
 };
 
 const DB_NAME = "jd_analysis_evaluations";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = "evaluations";
 
 function openDb(): Promise<IDBDatabase> {
@@ -34,13 +33,18 @@ function openDb(): Promise<IDBDatabase> {
     req.onsuccess = () => resolve(req.result);
     req.onupgradeneeded = (ev) => {
       const db = (ev.target as IDBOpenDBRequest).result;
+      const oldVersion = ev.oldVersion;
       if (!db.objectStoreNames.contains(STORE)) {
         const os = db.createObjectStore(STORE, { keyPath: "id" });
         os.createIndex("createdAt", "createdAt", { unique: false });
-        os.createIndex("matchScorePercent", "matchScorePercent", {
-          unique: false,
-        });
+        os.createIndex("matchScorePercent", "matchScorePercent", { unique: false });
         os.createIndex("hostname", "hostname", { unique: false });
+      } else if (oldVersion < 2) {
+        const tx = (ev.target as IDBOpenDBRequest).transaction!;
+        const os = tx.objectStore(STORE);
+        if (!os.indexNames.contains("provider")) {
+          os.createIndex("provider", "provider", { unique: false });
+        }
       }
     };
   });

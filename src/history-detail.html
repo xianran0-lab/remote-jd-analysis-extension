@@ -4,189 +4,159 @@
     <meta charset="UTF-8" />
     <title>评估详情 · JD Analysis</title>
     <style>
+      :root {
+        --c-primary: #1a73e8;
+        --c-primary-light: #e8f0fe;
+        --c-bg: #f8f9fa;
+        --c-card: #ffffff;
+        --c-text: #1f2937;
+        --c-text-secondary: #6b7280;
+        --c-border: #e5e7eb;
+        --c-success: #059669;
+        --c-danger: #dc2626;
+        --c-warning: #d97706;
+        --c-amber-bg: #fffbeb;
+        --c-green-bg: #ecfdf5;
+        --c-red-bg: #fef2f2;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+        --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      * { box-sizing: border-box; }
       body {
-        font-family: system-ui, sans-serif;
-        margin: 16px;
+        font-family: var(--font);
+        margin: 0 auto;
+        padding: 20px 16px;
         max-width: 720px;
-      }
-      .job-context-banner {
-        margin-bottom: 12px;
-        padding: 10px 12px;
-        background: #fff8e1;
-        border: 1px solid #ffcc80;
-        border-radius: 8px;
-      }
-      .job-context-banner .job-context-line {
-        font-size: 0.9rem;
-        line-height: 1.45;
-      }
-      .job-context-banner .job-context-line + .job-context-line {
-        margin-top: 4px;
-      }
-      .job-context-banner .label {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: #6d4c41;
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
-        margin-right: 6px;
-      }
-      .job-context-banner .job-context-value {
-        font-weight: 600;
-        color: #1a1a1a;
-      }
-      h1 {
-        font-size: 1.1rem;
-      }
-      section {
-        margin: 12px 0;
-        padding: 10px;
-        background: #f5f5f5;
-        border-radius: 8px;
-      }
-      h2 {
-        font-size: 0.85rem;
-        margin: 0 0 6px;
-        color: #333;
-      }
-      .muted {
-        color: #666;
-        font-size: 0.8rem;
-      }
-      pre {
-        white-space: pre-wrap;
-        font-size: 0.8rem;
-      }
-      .pyramid-top {
-        background: #e8f4fc;
-        border: 1px solid #b8d4e8;
-      }
-      .pyramid-row {
-        display: flex;
-        gap: 24px;
-        flex-wrap: wrap;
-        align-items: flex-start;
-      }
-      .pyramid-top .label {
-        font-size: 0.75rem;
-        color: #555;
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
-      }
-      .match-pct {
-        font-size: 2rem;
-        font-weight: 700;
-        line-height: 1.1;
-        color: #0d47a1;
-      }
-      .verdict {
-        font-size: 1.15rem;
-        font-weight: 600;
-        margin-top: 4px;
-      }
-      .conclusion-line {
-        margin: 10px 0 0;
-        font-size: 0.9rem;
-        line-height: 1.4;
-      }
-      .pyramid-top .model-used {
-        margin: 10px 0 0;
-        font-size: 0.82rem;
-        line-height: 1.35;
-        color: #1565c0;
-      }
-      .pyramid-top .model-used .label {
-        font-weight: 600;
-        margin-right: 6px;
-        color: #444;
-      }
-      section.dim ul {
-        margin: 0;
-        padding-left: 1.1rem;
-      }
-      section.dim li {
-        margin: 4px 0;
-        font-size: 0.88rem;
-        line-height: 1.35;
-      }
-      .skill-label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #444;
-        margin-bottom: 4px;
-      }
-      .skill-gap-spacer {
-        height: 1rem;
-      }
-      section.supplemental {
-        background: #faf8f0;
-        border: 1px dashed #c9b896;
-      }
-      section.debug {
-        opacity: 0.9;
-        font-size: 0.85rem;
-      }
-      section.east-eight-base {
-        border: 1px solid #90caf9;
-        background: #f3f9ff;
-      }
-      section.east-eight-base.warn {
-        border-color: #e65100;
-        background: #fff3e0;
-      }
-      section.east-eight-base.ok {
-        border-color: #2e7d32;
-        background: #e8f5e9;
-      }
-      section.east-eight-base.neutral {
-        border-color: #78909c;
-        background: #eceff1;
-      }
-      .east-eight-badge {
-        font-size: 0.75rem;
-        font-weight: 700;
-        margin: 0 0 6px;
-        color: #333;
-      }
-      .east-eight-headline {
-        margin: 0 0 8px;
-        font-size: 0.92rem;
-        font-weight: 600;
-        line-height: 1.45;
-      }
-      section.east-eight-base.warn .east-eight-badge {
-        color: #bf360c;
-      }
-      section.east-eight-base.ok .east-eight-badge {
-        color: #1b5e20;
-      }
-      .meta {
-        background: #fff;
-        border: 1px solid #ddd;
-        font-size: 0.88rem;
+        background: var(--c-bg);
+        color: var(--c-text);
+        font-size: 0.875rem;
         line-height: 1.5;
       }
-      .meta a {
-        word-break: break-all;
+      h1 { font-size: 1.1rem; font-weight: 700; }
+      a.back { font-size: 0.85rem; color: var(--c-primary); text-decoration: none; }
+      a.back:hover { text-decoration: underline; }
+
+      .meta {
+        background: var(--c-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 14px 18px;
+        font-size: 0.84rem;
+        line-height: 1.6;
+        margin: 12px 0;
       }
+      .meta strong { color: var(--c-text); }
+      .meta a { color: var(--c-primary); word-break: break-all; }
+
       .err-box {
-        background: #ffebee;
-        border: 1px solid #b00020;
-        color: #b00020;
+        background: var(--c-red-bg);
+        border: 1px solid var(--c-danger);
+        color: var(--c-danger);
         padding: 12px;
-        border-radius: 8px;
+        border-radius: var(--radius);
         margin: 12px 0;
       }
       details.jd-excerpt {
         margin: 12px 0;
+        background: var(--c-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 12px 18px;
       }
       details.jd-excerpt pre {
         margin: 8px 0 0;
         max-height: 240px;
         overflow: auto;
+        font-size: 0.8rem;
+        background: #f9fafb;
+        padding: 10px;
+        border-radius: 8px;
       }
-      a.back {
-        font-size: 0.9rem;
+
+      .job-context-banner {
+        padding: 10px 14px;
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        border-radius: var(--radius);
+        margin-bottom: 12px;
+      }
+      .job-context-banner .job-context-line { font-size: 0.82rem; line-height: 1.5; }
+      .job-context-banner .job-context-line + .job-context-line { margin-top: 3px; }
+      .job-context-banner .label {
+        font-size: 0.7rem; font-weight: 700; color: #92400e;
+        text-transform: uppercase; letter-spacing: 0.03em; margin-right: 6px;
+      }
+      .job-context-banner .job-context-value { font-weight: 600; color: #1f2937; }
+
+      .pyramid-top {
+        background: var(--c-card); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 18px; text-align: center;
+      }
+      .pyramid-row {
+        display: flex; gap: 32px; align-items: center;
+        justify-content: center; flex-wrap: wrap;
+      }
+      .pyramid-top .label {
+        font-size: 0.7rem; color: var(--c-text-secondary);
+        text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;
+      }
+      .match-pct { font-size: 2.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+      .match-pct.high { color: var(--c-success); }
+      .match-pct.mid { color: var(--c-warning); }
+      .match-pct.low { color: var(--c-danger); }
+      .verdict { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+      .verdict.yes { color: var(--c-success); }
+      .verdict.no { color: var(--c-danger); }
+      .verdict.unknown { color: var(--c-text-secondary); }
+      .conclusion-line { margin: 12px 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--c-text-secondary); }
+      .provider-tag {
+        display: inline-flex; align-items: center; gap: 6px;
+        margin-top: 12px; padding: 4px 10px; border-radius: 20px;
+        background: var(--c-primary-light); color: var(--c-primary);
+        font-size: 0.72rem; font-weight: 600; letter-spacing: 0.01em;
+      }
+
+      section { margin: 12px 0; padding: 10px; background: #f5f5f5; border-radius: 8px; }
+      section.east-eight-base {
+        background: var(--c-card); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 14px 18px;
+        border-left: 4px solid #78909c;
+      }
+      section.east-eight-base.ok { border-left-color: var(--c-success); background: var(--c-green-bg); }
+      section.east-eight-base.warn { border-left-color: var(--c-warning); background: var(--c-amber-bg); }
+      section.east-eight-base.neutral { border-left-color: #78909c; }
+      .east-eight-badge {
+        display: inline-block; font-size: 0.7rem; font-weight: 700;
+        padding: 2px 8px; border-radius: 4px; margin-bottom: 8px;
+      }
+      .east-eight-base.ok .east-eight-badge { background: #d1fae5; color: #065f46; }
+      .east-eight-base.warn .east-eight-badge { background: #fed7aa; color: #9a3412; }
+      .east-eight-base.neutral .east-eight-badge { background: #e2e8f0; color: #475569; }
+      .east-eight-headline { margin: 0 0 8px; font-size: 0.9rem; font-weight: 600; line-height: 1.45; }
+
+      section.dim {
+        background: var(--c-card); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 14px 18px;
+        border-left: 3px solid var(--c-primary);
+      }
+      section.dim h2 { font-size: 0.8rem; font-weight: 700; margin: 0 0 8px; color: var(--c-primary); }
+      section.dim ul { margin: 0; padding-left: 1.2rem; }
+      section.dim li { margin: 4px 0; font-size: 0.84rem; line-height: 1.45; color: var(--c-text); }
+      section.dim.supplemental { border-left-color: #9ca3af; background: #fafafa; }
+      section.dim.debug { border-left-color: #d1d5db; opacity: 0.85; font-size: 0.8rem; }
+
+      .skill-block { flex: 1; min-width: 140px; }
+      .skill-label {
+        font-size: 0.7rem; font-weight: 700; color: var(--c-text-secondary);
+        text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 6px;
+      }
+      .skill-gap-spacer { width: 100%; height: 14px; }
+
+      .muted { color: var(--c-text-secondary); font-size: 0.8rem; }
+      pre {
+        white-space: pre-wrap; font-size: 0.78rem;
+        background: #f3f4f6; padding: 10px; border-radius: 8px; overflow-x: auto;
       }
     </style>
   </head>

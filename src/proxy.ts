@@ -1,14 +1,16 @@
-function buildPac(proxyReturn: string): string {
-  // 仅将 Poe 相关域名导向用户代理，其余直连
+function buildPac(proxyReturn: string, hostnames: string[]): string {
+  if (!hostnames.length) return "function FindProxyForURL(url, host) { return 'DIRECT'; }";
+  const conditions = hostnames
+    .map((h) => `host === "${h}" || dnsDomainIs(host, "${h}")`)
+    .join(" || ");
   return `function FindProxyForURL(url, host) {
-    if (host === "api.poe.com" || host === "poe.com") return "${proxyReturn}";
-    if (dnsDomainIs(host, "poe.com")) return "${proxyReturn}";
+    if (${conditions}) return "${proxyReturn}";
     return "DIRECT";
   }`;
 }
 
-export async function applyPoeProxy(rule: string): Promise<void> {
-  const pac = buildPac(rule);
+export async function applyProviderProxy(rule: string, hostnames: string[]): Promise<void> {
+  const pac = buildPac(rule, hostnames);
   await chrome.proxy.settings.set({
     value: { mode: "pac_script", pacScript: { data: pac } },
     scope: "regular",

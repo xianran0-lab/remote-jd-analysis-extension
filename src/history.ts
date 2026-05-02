@@ -43,6 +43,7 @@ function flatKeysFromRecord(rec: EvaluationRecord): Record<string, string> {
     companyName: rec.companyName ?? "",
     jobTitle: rec.jobTitle ?? "",
     model: rec.model,
+    provider: rec.provider ?? "",
     matchScorePercent:
       rec.matchScorePercent === null ? "" : String(rec.matchScorePercent),
     recommendApply:
@@ -69,6 +70,25 @@ function flatKeysFromRecord(rec: EvaluationRecord): Record<string, string> {
   return base;
 }
 
+function scoreBadge(s: number | null): string {
+  if (s === null || s === undefined) return `<span class="empty-cell">—</span>`;
+  const tier = s >= 70 ? "high" : s >= 40 ? "mid" : "low";
+  return `<span class="score-badge ${tier}">${s}</span>`;
+}
+
+function recBadge(v: boolean | null): string {
+  if (v === true) return `<span class="rec-badge yes">建议</span>`;
+  if (v === false) return `<span class="rec-badge no">不建</span>`;
+  return `<span class="empty-cell">—</span>`;
+}
+
+function likBadge(lik: string | null): string {
+  if (!lik) return `<span class="empty-cell">—</span>`;
+  const t = lik.toLowerCase();
+  const label = lik === "high" ? "高" : lik === "medium" ? "中" : lik === "low" ? "低" : "—";
+  return `<span class="lik-badge ${t}">${label}</span>`;
+}
+
 function render() {
   tbody.innerHTML = "";
   let list = [...rows].sort((a, b) => b.createdAt - a.createdAt);
@@ -82,9 +102,10 @@ function render() {
       <td>${escapeHtml(fmtTime(r.createdAt))}</td>
       <td>${escapeHtml(r.companyName ?? "—")}</td>
       <td>${escapeHtml((r.jobTitle ?? "—").slice(0, 80))}</td>
-      <td>${r.matchScorePercent ?? "—"}</td>
-      <td>${r.recommendApply === true ? "是" : r.recommendApply === false ? "否" : "—"}</td>
-      <td>${escapeHtml(r.eastEightLikelihood ?? "—")}</td>
+      <td>${scoreBadge(r.matchScorePercent)}</td>
+      <td>${recBadge(r.recommendApply)}</td>
+      <td>${escapeHtml(r.provider || "—")}</td>
+      <td>${likBadge(r.eastEightLikelihood)}</td>
       <td class="url"><a href="${escapeAttr(r.pageUrl)}" target="_blank" rel="noreferrer">${escapeHtml(r.pageUrl.slice(0, 48))}${r.pageUrl.length > 48 ? "…" : ""}</a></td>
       <td><a href="history-detail.html?id=${escapeAttr(r.id)}" target="_blank" rel="noopener noreferrer">打开</a></td>
       <td class="err">${escapeHtml((r.errorMessage ?? "").slice(0, 120))}</td>

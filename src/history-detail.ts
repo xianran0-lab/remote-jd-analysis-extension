@@ -1,5 +1,5 @@
 import type { AnalysisResult } from "./analysis.js";
-import { renderAnalysisResultHtml } from "./analysis-view-html.js";
+import { buildAnalysisReportHtml } from "./render-analysis-html.js";
 import { getEvaluationById } from "./evaluation-db.js";
 
 const errEl = document.getElementById("err")!;
@@ -46,6 +46,7 @@ async function main() {
     <div><strong>触发</strong>：${escapeHtml(rec.trigger === "manual" ? "手动" : "自动")}</div>
     <div><strong>公司</strong>：${escapeHtml(rec.companyName ?? "—")}</div>
     <div><strong>岗位</strong>：${escapeHtml(rec.jobTitle ?? "—")}</div>
+    <div><strong>Provider</strong>：${escapeHtml(rec.provider || "—")}</div>
     <div><strong>模型</strong>：${escapeHtml(rec.model)}</div>
     <div><strong>职位页</strong>：<a href="${escapeAttr(rec.pageUrl)}" target="_blank" rel="noreferrer">${escapeHtml(rec.pageUrl)}</a></div>
     <div class="muted">JD 原始长度：${rec.jdCharCount} 字符</div>
@@ -63,7 +64,7 @@ async function main() {
   if (rec.resultJson) {
     try {
       const result = JSON.parse(rec.resultJson) as AnalysisResult;
-      outEl.innerHTML = renderAnalysisResultHtml(result, rec.model);
+      outEl.innerHTML = buildAnalysisReportHtml(result, rec.model, rec.provider);
     } catch {
       outEl.innerHTML =
         "<p class=\"muted\">无法解析已保存的分析结果 JSON。</p>";

@@ -188,26 +188,35 @@ function renderLegacyDimensions(r: AnalysisResult): string {
 export function buildAnalysisReportHtml(
   r: AnalysisResult,
   modelUsed?: string,
+  providerUsed?: string,
 ): string {
   const pct =
     typeof r.matchScorePercent === "number"
       ? Math.max(0, Math.min(100, Math.round(r.matchScorePercent)))
       : null;
+  const pctTier = pct !== null ? (pct >= 70 ? "high" : pct >= 40 ? "mid" : "low") : "";
   const verdict =
     r.recommendApply === true
       ? "建议申请"
       : r.recommendApply === false
         ? "不建议申请"
         : "结论未明";
+  const verdictClass =
+    r.recommendApply === true ? "yes" : r.recommendApply === false ? "no" : "unknown";
   const pctBlock =
     pct !== null
-      ? `<div class="match-pct">${pct}%</div>`
+      ? `<div class="match-pct ${pctTier}">${pct}%</div>`
       : `<div class="match-pct">—</div>`;
 
-  const modelLine =
-    modelUsed && modelUsed.trim()
-      ? `<p class="model-used"><span class="label">模型</span> ${escapeHtml(modelUsed.trim())}</p>`
-      : "";
+  const modelLabel = modelUsed?.trim();
+  const providerLabel = providerUsed?.trim();
+  const tagLine = (modelLabel || providerLabel)
+    ? `<div class="provider-tag">
+        ${providerLabel ? escapeHtml(providerLabel) : ""}
+        ${providerLabel && modelLabel ? " · " : ""}
+        ${modelLabel ? escapeHtml(modelLabel) : ""}
+       </div>`
+    : "";
 
   let html = renderJobContextBanner(r);
 
@@ -220,11 +229,11 @@ export function buildAnalysisReportHtml(
     </div>
     <div>
       <div class="label">结论</div>
-      <div class="verdict">${escapeHtml(verdict)}</div>
+      <div class="verdict ${verdictClass}">${escapeHtml(verdict)}</div>
     </div>
   </div>
   <p class="conclusion-line">${escapeHtml(r.conclusionLine ?? "—")}</p>
-  ${modelLine}
+  ${tagLine}
 </section>`;
 
   html += renderEastEightBaseZone(r.eastEightBaseZone);

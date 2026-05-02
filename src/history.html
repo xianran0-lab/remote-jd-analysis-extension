@@ -4,107 +4,267 @@
     <meta charset="UTF-8" />
     <title>评估历史 · JD Analysis</title>
     <style>
-      body {
-        font-family: system-ui, sans-serif;
-        margin: 16px;
-        max-width: 1280px;
+      :root {
+        --c-primary: #1a73e8;
+        --c-primary-hover: #1557b0;
+        --c-primary-light: #e8f0fe;
+        --c-bg: #f8f9fa;
+        --c-card: #ffffff;
+        --c-text: #1f2937;
+        --c-text-secondary: #6b7280;
+        --c-border: #e5e7eb;
+        --c-success: #059669;
+        --c-danger: #dc2626;
+        --c-warning: #d97706;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+        --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       }
-      h1 {
-        font-size: 1.2rem;
+      * { box-sizing: border-box; }
+      body {
+        font-family: var(--font);
+        margin: 0;
+        background: var(--c-bg);
+        color: var(--c-text);
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px 16px;
+      }
+
+      /* Header */
+      .page-header {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .page-header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+      .page-header .nav-link {
+        font-size: 0.82rem;
+        color: var(--c-primary);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .page-header .nav-link:hover { text-decoration: underline; }
+
+      /* Toolbar card */
+      .toolbar-card {
+        background: var(--c-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 14px 18px;
+        margin-bottom: 14px;
+      }
+      .toolbar-hint {
+        font-size: 0.78rem;
+        color: var(--c-text-secondary);
+        margin: 0 0 12px;
+        line-height: 1.5;
       }
       .toolbar {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
         align-items: center;
-        margin: 12px 0;
       }
       .toolbar label {
         display: flex;
         align-items: center;
         gap: 6px;
-        font-weight: normal;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
       }
-      input[type="number"] {
+      .toolbar input[type="number"] {
         width: 4rem;
+        padding: 6px 8px;
+        border: 1px solid var(--c-border);
+        border-radius: 6px;
+        font-size: 0.82rem;
+        font-family: var(--font);
       }
+      .toolbar span.sep { color: var(--c-text-secondary); font-size: 0.8rem; }
+
+      /* Buttons */
+      .btn {
+        padding: 7px 14px;
+        border-radius: 7px;
+        border: 1px solid var(--c-border);
+        background: var(--c-card);
+        color: var(--c-text);
+        font-size: 0.8rem;
+        font-weight: 500;
+        font-family: var(--font);
+        cursor: pointer;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .btn:hover { background: #f3f4f6; border-color: #d1d5db; }
+      .btn.primary { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+      .btn.primary:hover { background: var(--c-primary-hover); }
+      .btn.danger { color: var(--c-danger); border-color: #fecaca; }
+      .btn.danger:hover { background: #fef2f2; }
+
+      /* Status */
+      .status-text {
+        font-size: 0.8rem;
+        color: var(--c-text-secondary);
+        margin: 10px 0;
+      }
+
+      /* Table card */
+      .table-card {
+        background: var(--c-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .table-wrap { overflow-x: auto; }
+
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.85rem;
-      }
-      th,
-      td {
-        border: 1px solid #ccc;
-        padding: 6px 8px;
-        text-align: left;
-        vertical-align: top;
+        font-size: 0.8rem;
       }
       th {
-        background: #f0f0f0;
+        background: #f9fafb;
+        padding: 10px 10px;
+        text-align: left;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--c-text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid var(--c-border);
+        white-space: nowrap;
       }
-      tr:nth-child(even) {
-        background: #fafafa;
+      td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #f3f4f6;
+        vertical-align: middle;
       }
-      td.url {
-        max-width: 200px;
+      tr:last-child td { border-bottom: none; }
+      tr:hover td { background: #fafbfc; }
+
+      td.url { max-width: 180px; }
+      td.url a {
+        color: var(--c-primary);
+        text-decoration: none;
+        font-size: 0.78rem;
         word-break: break-all;
       }
+      td.url a:hover { text-decoration: underline; }
       td.err {
-        color: #b00020;
-        max-width: 220px;
+        color: var(--c-danger);
+        max-width: 160px;
+        font-size: 0.76rem;
       }
-      .hint {
-        font-size: 0.85rem;
-        color: #555;
-        margin-bottom: 12px;
+
+      /* Score badge */
+      .score-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.82rem;
       }
-      a.back {
-        font-size: 0.9rem;
+      .score-badge.high { background: #d1fae5; color: #065f46; }
+      .score-badge.mid { background: #fef3c7; color: #92400e; }
+      .score-badge.low { background: #fee2e2; color: #991b1b; }
+
+      /* Recommend badge */
+      .rec-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .rec-badge.yes { background: #d1fae5; color: #065f46; }
+      .rec-badge.no { background: #fee2e2; color: #991b1b; }
+      .rec-badge.unknown { background: #f3f4f6; color: #6b7280; }
+
+      /* Likelihood badge */
+      .lik-badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      .lik-badge.high { background: #d1fae5; color: #065f46; }
+      .lik-badge.medium { background: #fef3c7; color: #92400e; }
+      .lik-badge.low { background: #fee2e2; color: #991b1b; }
+      .lik-badge.unclear { background: #f3f4f6; color: #6b7280; }
+
+      .empty-cell { color: #d1d5db; }
+
+      input[type="checkbox"].pick {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--c-primary);
+        cursor: pointer;
       }
     </style>
   </head>
   <body>
-    <a class="back" href="options.html">← 返回设置</a>
-    <h1>评估历史（本地 IndexedDB）</h1>
-    <p class="hint">
-      每次分析成功或失败（已抓到页面时）会写入本机浏览器。可勾选行后「复制 URL」或「导出
-      CSV」（未勾选则导出全部）。「取 Top X」会勾选当前库中<strong>有分数且无错误</strong>的记录里匹配度最高的
-      X 条。「删除所选」会从本机库中移除勾选记录；若与当前侧栏「上次分析」为同一职位页，会一并清除该缓存，便于重新调用模型分析。每行「打开」可在<strong>新标签页</strong>查看与侧栏一致的详情（可收藏 URL）。
-    </p>
-    <div class="toolbar">
-      <button id="refresh" type="button">刷新</button>
-      <label
-        ><input id="filterRecommend" type="checkbox" /> 仅显示「建议申请」</label
-      >
-      <span>Top</span>
-      <input id="topX" type="number" min="1" value="10" />
-      <button id="selectTopX" type="button">勾选匹配度 Top X</button>
-      <button id="selectAll" type="button">全选</button>
-      <button id="selectNone" type="button">全不选</button>
-      <button id="copyUrls" type="button">复制选中 URL</button>
-      <button id="exportCsv" type="button">导出 CSV</button>
-      <button id="deleteSelected" type="button">删除所选</button>
-    </div>
-    <p id="status" class="hint"></p>
-    <div style="overflow-x: auto">
-      <table>
-        <thead>
-          <tr>
-            <th>选</th>
-            <th>时间</th>
-            <th>公司</th>
-            <th>岗位</th>
-            <th>分数</th>
-            <th>建议申</th>
-            <th>东八区</th>
-            <th>URL</th>
-            <th>详情</th>
-            <th>错误</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
+    <div class="container">
+      <div class="page-header">
+        <h1>评估历史</h1>
+        <a class="nav-link" href="options.html">← 返回设置</a>
+      </div>
+
+      <div class="toolbar-card">
+        <p class="toolbar-hint">
+          所有分析记录保存在本机 IndexedDB 中。勾选行后可批量复制 URL、导出 CSV 或删除。
+          「取 Top X」会按匹配度排序并勾选有分的记录。
+        </p>
+        <div class="toolbar">
+          <button class="btn primary" id="refresh" type="button">刷新</button>
+          <label><input id="filterRecommend" type="checkbox" /> 仅建议申请</label>
+          <span class="sep">|</span>
+          <span>Top</span>
+          <input id="topX" type="number" min="1" value="10" />
+          <button class="btn" id="selectTopX" type="button">勾选</button>
+          <button class="btn" id="selectAll" type="button">全选</button>
+          <button class="btn" id="selectNone" type="button">全不选</button>
+          <span class="sep">|</span>
+          <button class="btn" id="copyUrls" type="button">复制 URL</button>
+          <button class="btn" id="exportCsv" type="button">导出 CSV</button>
+          <button class="btn danger" id="deleteSelected" type="button">删除所选</button>
+        </div>
+        <p id="status" class="status-text"></p>
+      </div>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>时间</th>
+                <th>公司</th>
+                <th>岗位</th>
+                <th>匹配度</th>
+                <th>建议</th>
+                <th>Provider</th>
+                <th>东八区</th>
+                <th>URL</th>
+                <th>详情</th>
+                <th>错误</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
     <script type="module" src="./history.js"></script>
   </body>

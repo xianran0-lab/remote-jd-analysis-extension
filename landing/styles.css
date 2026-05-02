@@ -1,0 +1,245 @@
+/* Design tokens — matching extension's Crisp Professional theme */
+:root {
+  --c-primary: #1a73e8;
+  --c-primary-hover: #1557b0;
+  --c-primary-light: #e8f0fe;
+  --c-bg: #f8f9fa;
+  --c-card: #ffffff;
+  --c-text: #1f2937;
+  --c-text-secondary: #6b7280;
+  --c-border: #e5e7eb;
+  --c-success: #059669;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: var(--font);
+  margin: 0;
+  padding: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Hero ---- */
+.hero {
+  background: linear-gradient(135deg, #1a73e8 0%, #4285f4 50%, #0d47a1 100%);
+  padding: 80px 24px;
+  text-align: center;
+  color: #fff;
+}
+.hero-content { max-width: 640px; margin: 0 auto; }
+.hero-title {
+  font-size: 2.6rem;
+  font-weight: 800;
+  margin: 0 0 12px;
+  letter-spacing: -0.02em;
+}
+.hero-tagline {
+  font-size: 1.2rem;
+  font-weight: 400;
+  margin: 0 0 10px;
+  opacity: 0.95;
+}
+.hero-sub {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  margin: 0 0 32px;
+}
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  display: inline-block;
+  padding: 14px 32px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--c-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+.btn-primary:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.2); transform: translateY(-1px); }
+.btn-secondary {
+  display: inline-block;
+  padding: 14px 32px;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255,255,255,0.5);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.btn-secondary:hover { border-color: #fff; }
+
+/* ---- Sections ---- */
+section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+.section-title {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0 0 40px;
+  letter-spacing: -0.01em;
+}
+.section-hint {
+  text-align: center;
+  color: var(--c-text-secondary);
+  font-size: 0.9rem;
+  margin-top: -32px;
+  margin-bottom: 32px;
+}
+
+/* ---- Features ---- */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.feature-card {
+  background: var(--c-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 24px;
+  transition: box-shadow 0.2s;
+}
+.feature-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.feature-icon { font-size: 2rem; margin-bottom: 12px; }
+.feature-card h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; }
+.feature-card p { margin: 0; font-size: 0.9rem; color: var(--c-text-secondary); line-height: 1.55; }
+
+/* ---- Providers ---- */
+.providers { background: #fff; padding-top: 64px; padding-bottom: 64px; }
+.provider-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.provider-tag {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--c-primary-light);
+  color: var(--c-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---- Steps ---- */
+.steps {
+  max-width: 700px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.step {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: var(--c-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+.step-num {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.step h3 { margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; }
+.step p { margin: 0; font-size: 0.88rem; color: var(--c-text-secondary); }
+.step code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.82rem; }
+
+/* ---- Installation ---- */
+.installation { background: #fff; padding-top: 64px; padding-bottom: 64px; }
+.install-card {
+  max-width: 700px;
+  margin: 0 auto;
+  background: var(--c-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 32px;
+}
+.install-card ol { margin: 0; padding-left: 1.4rem; }
+.install-card li { margin: 10px 0; font-size: 0.92rem; }
+.install-card code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.84rem; }
+.install-card a { color: var(--c-primary); }
+
+/* ---- Screenshots ---- */
+.screenshot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.screenshot-placeholder {
+  background: var(--c-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  aspect-ratio: 4/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--c-border);
+}
+.placeholder-text { color: var(--c-text-secondary); font-size: 0.9rem; font-weight: 500; }
+
+/* ---- Privacy ---- */
+.privacy { background: #fff; padding-top: 64px; padding-bottom: 64px; }
+.privacy-card {
+  max-width: 700px;
+  margin: 0 auto;
+  background: var(--c-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 32px;
+}
+.privacy-card ul { margin: 0; padding-left: 1.2rem; }
+.privacy-card li { margin: 8px 0; font-size: 0.9rem; color: var(--c-text-secondary); }
+.privacy-card code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.82rem; }
+
+/* ---- Footer ---- */
+footer {
+  text-align: center;
+  padding: 40px 24px;
+  font-size: 0.82rem;
+  color: var(--c-text-secondary);
+  border-top: 1px solid var(--c-border);
+  background: var(--c-card);
+}
+footer p { margin: 4px 0; }
+footer a { color: var(--c-primary); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .hero-title { font-size: 1.8rem; }
+  .hero-tagline { font-size: 1rem; }
+  .hero { padding: 48px 20px; }
+  section { padding: 40px 16px; }
+  .section-title { font-size: 1.3rem; margin-bottom: 28px; }
+}

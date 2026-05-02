@@ -4,179 +4,298 @@
     <meta charset="UTF-8" />
     <title>JD Analysis</title>
     <style>
-      body {
-        font-family: system-ui, sans-serif;
-        margin: 12px;
-        max-width: 720px;
+      /* ---- Design tokens (Crisp Professional) ---- */
+      :root {
+        --c-primary: #1a73e8;
+        --c-primary-light: #e8f0fe;
+        --c-bg: #f8f9fa;
+        --c-card: #ffffff;
+        --c-text: #1f2937;
+        --c-text-secondary: #6b7280;
+        --c-border: #e5e7eb;
+        --c-success: #059669;
+        --c-danger: #dc2626;
+        --c-warning: #d97706;
+        --c-amber-bg: #fffbeb;
+        --c-green-bg: #ecfdf5;
+        --c-red-bg: #fef2f2;
+        --c-orange-bg: #fff7ed;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+        --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       }
-      .job-context-banner {
-        margin-bottom: 12px;
-        padding: 10px 12px;
-        background: #fff8e1;
-        border: 1px solid #ffcc80;
+
+      * { box-sizing: border-box; }
+
+      body {
+        font-family: var(--font);
+        margin: 0;
+        background: var(--c-bg);
+        color: var(--c-text);
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+
+      /* ---- Header bar ---- */
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--c-card);
+        border-bottom: 1px solid var(--c-border);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .app-header h1 {
+        flex: 1;
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--c-text);
+        letter-spacing: -0.01em;
+      }
+      .app-header .btn-settings {
+        width: 32px;
+        height: 32px;
         border-radius: 8px;
+        border: 1px solid var(--c-border);
+        background: var(--c-card);
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--c-text-secondary);
+        transition: background 0.15s;
+      }
+      .app-header .btn-settings:hover { background: var(--c-bg); }
+      .btn-analyze {
+        padding: 7px 16px;
+        border-radius: 8px;
+        border: none;
+        background: var(--c-primary);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s;
+      }
+      .btn-analyze:hover { background: #1557b0; }
+
+      /* ---- Content area ---- */
+      .content {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      /* ---- Status ---- */
+      .status-text {
+        font-size: 0.78rem;
+        color: var(--c-text-secondary);
+        margin: 0;
+      }
+      .status-text.err { color: var(--c-danger); }
+
+      /* ---- Job context banner ---- */
+      .job-context-banner {
+        padding: 10px 14px;
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        border-radius: var(--radius);
       }
       .job-context-banner .job-context-line {
-        font-size: 0.9rem;
-        line-height: 1.45;
+        font-size: 0.82rem;
+        line-height: 1.5;
       }
-      .job-context-banner .job-context-line + .job-context-line {
-        margin-top: 4px;
-      }
+      .job-context-banner .job-context-line + .job-context-line { margin-top: 3px; }
       .job-context-banner .label {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: #6d4c41;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #92400e;
         text-transform: uppercase;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.03em;
         margin-right: 6px;
       }
       .job-context-banner .job-context-value {
         font-weight: 600;
-        color: #1a1a1a;
+        color: #1f2937;
       }
-      h1 {
-        font-size: 1.1rem;
-      }
-      section {
-        margin: 12px 0;
-        padding: 10px;
-        background: #f5f5f5;
-        border-radius: 8px;
-      }
-      h2 {
-        font-size: 0.85rem;
-        margin: 0 0 6px;
-        color: #333;
-      }
-      .muted {
-        color: #666;
-        font-size: 0.8rem;
-      }
-      button {
-        padding: 8px 12px;
-        cursor: pointer;
-      }
-      .err {
-        color: #b00020;
-      }
-      pre {
-        white-space: pre-wrap;
-        font-size: 0.8rem;
-      }
+
+      /* ---- Pyramid top (match score area) ---- */
       .pyramid-top {
-        background: #e8f4fc;
-        border: 1px solid #b8d4e8;
+        background: var(--c-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+        text-align: center;
       }
       .pyramid-row {
         display: flex;
-        gap: 24px;
+        gap: 32px;
+        align-items: center;
+        justify-content: center;
         flex-wrap: wrap;
-        align-items: flex-start;
       }
       .pyramid-top .label {
-        font-size: 0.75rem;
-        color: #555;
+        font-size: 0.7rem;
+        color: var(--c-text-secondary);
         text-transform: uppercase;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
       }
       .match-pct {
-        font-size: 2rem;
-        font-weight: 700;
-        line-height: 1.1;
-        color: #0d47a1;
+        font-size: 2.6rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
       }
+      .match-pct.high { color: var(--c-success); }
+      .match-pct.mid { color: var(--c-warning); }
+      .match-pct.low { color: var(--c-danger); }
       .verdict {
-        font-size: 1.15rem;
-        font-weight: 600;
-        margin-top: 4px;
-      }
-      .conclusion-line {
-        margin: 10px 0 0;
-        font-size: 0.9rem;
-        line-height: 1.4;
-      }
-      .pyramid-top .model-used {
-        margin: 10px 0 0;
-        font-size: 0.82rem;
-        line-height: 1.35;
-        color: #1565c0;
-      }
-      .pyramid-top .model-used .label {
-        font-weight: 600;
-        margin-right: 6px;
-        color: #444;
-      }
-      section.dim ul {
-        margin: 0;
-        padding-left: 1.1rem;
-      }
-      section.dim li {
-        margin: 4px 0;
-        font-size: 0.88rem;
-        line-height: 1.35;
-      }
-      .skill-label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #444;
-        margin-bottom: 4px;
-      }
-      .skill-gap-spacer {
-        height: 1rem;
-      }
-      section.supplemental {
-        background: #faf8f0;
-        border: 1px dashed #c9b896;
-      }
-      section.debug {
-        opacity: 0.9;
-        font-size: 0.85rem;
-      }
-      section.east-eight-base {
-        border: 1px solid #90caf9;
-        background: #f3f9ff;
-      }
-      section.east-eight-base.warn {
-        border-color: #e65100;
-        background: #fff3e0;
-      }
-      section.east-eight-base.ok {
-        border-color: #2e7d32;
-        background: #e8f5e9;
-      }
-      section.east-eight-base.neutral {
-        border-color: #78909c;
-        background: #eceff1;
-      }
-      .east-eight-badge {
-        font-size: 0.75rem;
+        font-size: 1.05rem;
         font-weight: 700;
-        margin: 0 0 6px;
-        color: #333;
+        margin-top: 2px;
       }
+      .verdict.yes { color: var(--c-success); }
+      .verdict.no { color: var(--c-danger); }
+      .verdict.unknown { color: var(--c-text-secondary); }
+      .conclusion-line {
+        margin: 12px 0 0;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        color: var(--c-text-secondary);
+      }
+      .provider-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        background: var(--c-primary-light);
+        color: var(--c-primary);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      /* ---- East-8 section ---- */
+      section.east-eight-base {
+        background: var(--c-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 14px 18px;
+        border-left: 4px solid #78909c;
+      }
+      section.east-eight-base.ok { border-left-color: var(--c-success); background: var(--c-green-bg); }
+      section.east-eight-base.warn { border-left-color: var(--c-warning); background: var(--c-amber-bg); }
+      section.east-eight-base.neutral { border-left-color: #78909c; }
+      .east-eight-badge {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-bottom: 8px;
+      }
+      .east-eight-base.ok .east-eight-badge { background: #d1fae5; color: #065f46; }
+      .east-eight-base.warn .east-eight-badge { background: #fed7aa; color: #9a3412; }
+      .east-eight-base.neutral .east-eight-badge { background: #e2e8f0; color: #475569; }
       .east-eight-headline {
         margin: 0 0 8px;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         font-weight: 600;
         line-height: 1.45;
       }
-      section.east-eight-base.warn .east-eight-badge {
-        color: #bf360c;
+
+      /* ---- Dimension cards ---- */
+      section.dim {
+        background: var(--c-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 14px 18px;
+        border-left: 3px solid var(--c-primary);
       }
-      section.east-eight-base.ok .east-eight-badge {
-        color: #1b5e20;
+      section.dim h2 {
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin: 0 0 8px;
+        color: var(--c-primary);
       }
+      section.dim ul {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      section.dim li {
+        margin: 4px 0;
+        font-size: 0.84rem;
+        line-height: 1.45;
+        color: var(--c-text);
+      }
+      section.dim.supplemental {
+        border-left-color: #9ca3af;
+        background: #fafafa;
+      }
+      section.dim.debug {
+        border-left-color: #d1d5db;
+        opacity: 0.85;
+        font-size: 0.8rem;
+      }
+
+      /* ---- Skill block (two column) ---- */
+      .skill-block {
+        flex: 1;
+        min-width: 140px;
+      }
+      .skill-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--c-text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 6px;
+      }
+      .skill-gap-spacer { width: 100%; height: 14px; }
+
+      /* ---- Muted / utility ---- */
+      .muted { color: var(--c-text-secondary); font-size: 0.8rem; }
+      .err { color: var(--c-danger); }
+      p.muted { margin: 0; }
+
+      pre {
+        white-space: pre-wrap;
+        font-size: 0.78rem;
+        background: #f3f4f6;
+        padding: 10px;
+        border-radius: 8px;
+        overflow-x: auto;
+      }
+
+      /* ---- Empty state ---- */
+      .empty-state {
+        text-align: center;
+        padding: 32px 16px;
+        color: var(--c-text-secondary);
+      }
+      .empty-state .icon { font-size: 2rem; margin-bottom: 8px; }
     </style>
   </head>
   <body>
-    <h1>JD Analysis</h1>
-    <p class="muted">
-      请在选项页选择 Provider（Poe / DeepSeek）、配置 Key、模型、代理与个人背景。
-    </p>
-    <button id="run" type="button">分析当前标签页</button>
-    <p id="status" class="muted"></p>
-    <div id="out"></div>
+    <div class="app-header">
+      <h1>JD Analysis</h1>
+      <button class="btn-settings" id="btnSettings" title="选项" aria-label="打开选项">&#9881;</button>
+      <button class="btn-analyze" id="run" type="button">分析当前页</button>
+    </div>
+    <div class="content">
+      <p id="status" class="status-text">准备就绪</p>
+      <div id="out"></div>
+    </div>
     <script type="module" src="./sidepanel.js"></script>
   </body>
 </html>
